@@ -2,17 +2,17 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>hex</id>
-    <name>Nextcloud Text &amp; Hex Editor</name>
-    <summary>Edit text files and inspect binary files as hex inside Nextcloud</summary>
+    <name>Text &amp; Hex Editor</name>
+    <summary>Edit text files and binary files as hex inside Nextcloud</summary>
     <description><![CDATA[
-# Nextcloud Text & Hex Editor
+# Text & Hex Editor
 
-A lightweight Nextcloud editor for text-like files with read-only hex previews for binary files.
+A lightweight Nextcloud editor for text-like files with a hex editor for binary files.
 
 ## Features
 
 - Edit text-like files directly in Nextcloud
-- Preview binary files as hexadecimal rows with ASCII text
+- View and overwrite bytes of any file in a hex editor
 - Read and edit Markdown documents directly in Nextcloud
 - Integrated file action for unknown and text-like file types
 - Switch between Text and Hex modes
@@ -20,9 +20,9 @@ A lightweight Nextcloud editor for text-like files with read-only hex previews f
 
 ## Notes
 
-This app is intended for local Nextcloud file editing and hex inspection. Binary hex editing is not implemented.
+This app is intended for local Nextcloud file editing and hex inspection. Hex editing overwrites bytes in place; inserting and removing bytes is not supported.
 	]]></description>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="admin@dbase.in.rs">dbase.in.rs</author>
     <namespace>Hex</namespace>
@@ -32,7 +32,10 @@ This app is intended for local Nextcloud file editing and hex inspection. Binary
     <website>https://github.com/DBase-In-Rs/nextcloud-hex</website>
     <bugs>https://github.com/DBase-In-Rs/nextcloud-hex/issues</bugs>
     <repository type="git">https://github.com/DBase-In-Rs/nextcloud-hex.git</repository>
+    <screenshot>https://raw.githubusercontent.com/DBase-In-Rs/nextcloud-hex/main/docs/screenshots/hex-editor.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/DBase-In-Rs/nextcloud-hex/main/docs/screenshots/text-editor.png</screenshot>
     <dependencies>
-        <nextcloud min-version="34" max-version="34"/>
+        <php min-version="8.2"/>
+        <nextcloud min-version="30" max-version="35"/>
     </dependencies>
 </info>

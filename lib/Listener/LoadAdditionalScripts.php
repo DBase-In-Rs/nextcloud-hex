@@ -16,7 +16,6 @@ class LoadAdditionalScripts implements IEventListener {
 			return;
 		}
 
-		Util::addStyle('hex', 'hex-main');
 		Util::addInitScript('hex', 'hex-main');
 		Util::addScript('hex', 'hex-main');
 	}

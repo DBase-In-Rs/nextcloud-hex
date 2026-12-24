@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Nextcloud Text and Hex Editor">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Text and Hex Editor">
   <defs>
     <linearGradient id="app-bg" x1="18" y1="14" x2="110" y2="116" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#00A2FF"/>

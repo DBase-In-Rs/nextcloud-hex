@@ -8,3 +8,10 @@
 /*.zip
 /.DS_Store
 Thumbs.db
+
+# Code signing files
+/.nextcloud/
+*.key
+*.crt
+*.csr
+*.csr.txt

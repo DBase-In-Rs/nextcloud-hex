@@ -1,10 +1,10 @@
 # Contributing
 
-Thank you for considering a contribution to Nextcloud Text & Hex Editor.
+Thank you for considering a contribution to Text & Hex Editor.
 
 ## Development Setup
 
-Install the app in a local Nextcloud 34 development instance:
+Install the app in a local Nextcloud 35 development instance:
 
 ```bash
 cd /var/www/nextcloud/apps
@@ -31,7 +31,7 @@ Also verify:
 
 - The Files app action appears for regular files.
 - Text mode opens editable files.
-- Hex mode opens binary files read-only.
+- Hex mode opens binary files, and overwritten bytes are saved.
 - Unsaved-change confirmation appears before leaving or switching modes.
 - Save works for text-like files.
 - Nextcloud is not left in maintenance mode and does not require an upgrade.

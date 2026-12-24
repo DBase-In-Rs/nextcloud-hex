@@ -1,6 +1,6 @@
 {
   "name": "DBase-In-Rs/nextcloud-hex",
-  "description": "Text editor and hex preview app for Nextcloud",
+  "description": "Hex and text editor app for Nextcloud",
   "type": "project",
   "license": "AGPL-3.0-or-later",
   "require": {

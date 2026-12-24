@@ -1,13 +1,17 @@
-# Nextcloud Text & Hex Editor
+# Text & Hex Editor for Nextcloud
 
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![Nextcloud 34](https://img.shields.io/badge/Nextcloud-34-0082c9.svg)](https://nextcloud.com/)
+[![Nextcloud 30-35](https://img.shields.io/badge/Nextcloud-30--35-0082c9.svg)](https://nextcloud.com/)
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4.svg)](composer.json)
 [![Repository](https://img.shields.io/badge/GitHub-DBase--In--Rs%2Fnextcloud--hex-181717.svg)](https://github.com/DBase-In-Rs/nextcloud-hex)
 
-Nextcloud Text & Hex Editor adds a file action for opening files directly inside Nextcloud as either editable text or a read-only hexadecimal preview.
+Text & Hex Editor adds a file action for opening files directly inside Nextcloud as either editable text or in a hex editor.
 
 It is designed for administrators and power users who need to inspect unknown files, shell scripts, keys, certificates, logs, configuration files, and binary payloads without downloading them first.
+
+![Hex editor](docs/screenshots/hex-editor.png)
+
+![Text editor](docs/screenshots/text-editor.png)
 
 ## Features
 
@@ -15,46 +19,66 @@ It is designed for administrators and power users who need to inspect unknown fi
 - Edit text-like files in a full-screen editor.
 - Save text changes through the Nextcloud file API.
 - Switch between Text and Hex modes from the editor toolbar.
-- Preview binary files as hexadecimal rows with ASCII output.
-- Use Back, Close, Undo, Save, Text, and Hex controls.
+- View and overwrite bytes of any file, with search, go to offset and a value inspector.
 - Warn before discarding unsaved changes.
 - Detect raw Nextcloud encryption payload headers and avoid showing them as normal text.
 - Support common text/key file extensions such as `.txt`, `.log`, `.json`, `.xml`, `.yaml`, `.ps1`, `.sh`, `.asc`, `.pem`, `.key`, `.priv`, `.crt`, `.csr`, and source files.
 
 ## Current Scope
 
-Text mode is intended for UTF-8 compatible text files. Hex mode is read-only. Binary editing is intentionally not implemented yet.
+Clicking a file opens this editor when no other Nextcloud app can open it. For all other files, use the file menu.
+
+Text mode edits UTF-8 and UTF-16 (with BOM) files up to 1 MB. Hex mode overwrites bytes in place; inserting and removing bytes is not supported.
 
 Files that still contain a raw Nextcloud server-side encryption header, such as `HBEGIN:oc_encryption_module`, must be repaired or migrated in Nextcloud storage. This app reads through the Nextcloud file API and does not bypass the platform encryption layer.
 
 ## Requirements
 
-- Nextcloud 34
+- Nextcloud 30 to 35
 - PHP 8.2 or newer
 - Access to install a local/custom Nextcloud app
 
 ## Installation
 
-Clone or copy the app into your Nextcloud apps directory:
+### From the Nextcloud App Store
+
+Once the app is listed in the store, open **Apps** as an administrator, search for `Text & Hex Editor` and click **Download and enable**. Nextcloud then also offers updates.
+
+### From a GitHub release
+
+Run these commands on the server. Change `/var/www/nextcloud` and `www-data` if your setup differs.
 
 ```bash
-cd /var/www/nextcloud/apps
-git clone https://github.com/DBase-In-Rs/nextcloud-hex.git hex
-chown -R www-data:www-data hex
-```
+VERSION=0.1.2
+cd /tmp
+curl -fLO https://github.com/DBase-In-Rs/nextcloud-hex/releases/download/v$VERSION/hex-$VERSION.tar.gz
+curl -fLO https://github.com/DBase-In-Rs/nextcloud-hex/releases/download/v$VERSION/hex-$VERSION.tar.gz.sha256
+sha256sum -c hex-$VERSION.tar.gz.sha256
 
-Enable the app:
-
-```bash
+sudo tar xzf hex-$VERSION.tar.gz -C /var/www/nextcloud/apps
+sudo chown -R www-data:www-data /var/www/nextcloud/apps/hex
 cd /var/www/nextcloud
 sudo -u www-data php occ app:enable hex
+sudo -u www-data php occ integrity:check-app hex
 ```
 
-Reload PHP-FPM if your deployment uses OPcache:
+The last command prints nothing if the signature is valid.
+
+### Updating a GitHub install
+
+Move the old folder out of `apps` first, because leftover files fail the signature check:
 
 ```bash
-systemctl reload php8.3-fpm.service
+sudo mv /var/www/nextcloud/apps/hex /tmp/hex-old
 ```
+
+Then repeat the steps above and finish with:
+
+```bash
+sudo -u www-data php occ upgrade
+```
+
+If the old version still runs, reload PHP-FPM or your web server to clear OPcache.
 
 ## Development Install
 
@@ -85,30 +109,20 @@ sudo -u www-data php occ status
 
 1. Open the Nextcloud Files app.
 2. Select a file or open the file action menu.
-3. Choose `Open with Text & Hex Editor` or `Edit as text`.
+3. Choose `Open with Text & Hex Editor`, `Edit as text` or `Open as hex`.
 4. Use the toolbar:
    - `Back`: return to the previous page.
    - `X`: close the editor.
    - `Text`: reload the file in text mode.
    - `Hex`: reload the file in hex mode.
-   - `Edit as text`: force text mode for supported files.
-   - `Undo`: revert unsaved text changes.
-   - `Save`: save edited text.
+   - `Undo`: revert all unsaved changes.
+   - `Save`: save changes (Ctrl+S).
 
 If you changed a file and try to leave or switch modes, the app asks for confirmation before discarding unsaved changes.
 
-## Packaging For Release
+## Releasing
 
-From inside the app directory:
-
-```bash
-cd /var/www/nextcloud/apps/hex
-git status
-git tag v0.1.1
-git archive --format=tar.gz --prefix=hex/ -o nextcloud-text-hex-editor-v0.1.1.tar.gz v0.1.1
-```
-
-For Nextcloud App Store publishing, use the signed app package flow required by the App Store dashboard. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
+See [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Security
 

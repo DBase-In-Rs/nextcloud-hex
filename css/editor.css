@@ -1,201 +1,303 @@
 #hex-viewer {
 	position: fixed;
-	top: var(--header-height, 50px);
-	right: 0;
-	bottom: 0;
-	left: 0;
-	z-index: 10000;
-	width: 100vw;
-	max-width: none;
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	overflow: hidden;
-}
-
-html body #hex-viewer {
-	position: fixed !important;
-	inset: var(--header-height, 50px) 0 0 0 !important;
-	width: 100vw !important;
-	max-width: none !important;
-	margin: 0 !important;
-	z-index: 10000 !important;
-}
-
-html body #hex-viewer .hex-shell,
-html body #hex-viewer .hex-content {
-	width: calc(100vw - 20px) !important;
-	max-width: none !important;
-}
-
-html body #hex-viewer .hex-shell {
-	width: 100vw !important;
-}
-
-.hex-shell {
+	inset: var(--header-height, 50px) 0 0 0;
+	z-index: 1500;
 	display: flex;
 	flex-direction: column;
-	height: 100%;
-	width: 100vw;
-	max-width: none;
-	margin: 0;
-	padding: 10px;
-	box-sizing: border-box;
-	gap: 8px;
-	overflow: hidden;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
 }
 
-.hex-header {
-	flex: 0 0 auto;
+#hex-viewer [hidden] {
+	display: none !important;
+}
+
+#hex-viewer .hex-bar {
 	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 16px;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+#hex-viewer .hex-title {
+	flex: 1 1 160px;
 	min-width: 0;
 }
 
-.hex-header h1 {
+#hex-viewer .hex-title h1,
+#hex-viewer .hex-title p {
 	margin: 0;
-	font-size: 20px;
-	line-height: 1.2;
-	white-space: nowrap;
-}
-
-.hex-header p {
-	min-width: 0;
-	margin: 0;
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-	text-align: right;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	line-height: 1.35;
 }
 
-.hex-toolbar {
-	flex: 0 0 auto;
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 10px;
-}
-
-.hex-button {
-	min-height: 34px;
-	padding: 6px 14px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius, 3px);
-	background: var(--color-primary-element);
-	color: var(--color-primary-element-text);
+#hex-viewer .hex-title h1 {
+	font-size: 16px;
 	font-weight: 600;
-	cursor: pointer;
 }
 
-.hex-button:disabled {
-	cursor: default;
-	opacity: 0.55;
-}
-
-.hex-button--active {
-	border-color: var(--color-primary-element);
-	background: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-}
-
-.hex-status {
+#hex-viewer .hex-title p {
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
 }
 
-.hex-content {
-	flex: 1 1 auto;
-	width: calc(100vw - 20px);
-	max-width: none;
-	min-height: 0;
-	min-width: 0;
-	background: var(--color-background-dark);
-	border: 1px solid var(--color-border);
-	border-radius: 6px;
-	padding: 0;
-	overflow: scroll;
-	overscroll-behavior: contain;
-	scrollbar-gutter: stable both-edges;
+#hex-viewer .hex-tools {
+	display: flex;
+	gap: 8px;
 }
 
-.hex-content pre {
-	box-sizing: border-box;
-	display: block;
-	min-width: max-content;
-	min-height: 100%;
+#hex-viewer .hex-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	width: auto;
+	height: 36px;
+	min-height: 36px;
 	margin: 0;
-	padding: 14px;
-	white-space: pre;
-	font-family: var(--font-face-monospace, monospace);
-	font-size: 13px;
-	line-height: 1.45;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
 }
 
-.hex-content--editor {
-	overflow: hidden;
-	background: var(--color-main-background);
+#hex-viewer .hex-button * {
+	cursor: inherit;
 }
 
-.hex-editor {
+#hex-viewer .hex-button:hover:not(:disabled) {
+	background: var(--color-background-hover);
+}
+
+#hex-viewer .hex-button:focus-visible,
+#hex-viewer .hex-content--grid:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+#hex-viewer .hex-button:disabled {
+	opacity: .45;
+	cursor: default;
+}
+
+#hex-viewer .hex-button--icon {
+	width: 36px;
+	padding: 0;
+}
+
+#hex-viewer .hex-button--primary,
+#hex-viewer .hex-button--primary:hover:not(:disabled),
+#hex-viewer .hex-button[aria-pressed="true"],
+#hex-viewer .hex-button[aria-pressed="true"]:hover {
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+#hex-viewer .hex-group {
+	display: flex;
+	padding: 2px;
+	border-radius: 10px;
+	background: var(--color-background-dark);
+}
+
+#hex-viewer .hex-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#hex-viewer .hex-field {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 200px;
+	height: 36px;
+	padding: 0 10px;
 	box-sizing: border-box;
-	display: block;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: 8px;
+	color: var(--color-text-maxcontrast);
+}
+
+#hex-viewer .hex-field--short {
+	width: 140px;
+}
+
+#hex-viewer .hex-field:focus-within {
+	border-color: var(--color-primary-element);
+}
+
+#hex-viewer .hex-field input {
+	flex: 1;
+	min-width: 0;
 	width: 100%;
-	height: 100%;
+	height: 30px;
 	min-height: 0;
-	resize: none;
+	margin: 0;
+	padding: 0;
 	border: 0;
 	outline: 0;
-	padding: 14px;
+	box-shadow: none;
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 13px;
+}
+
+#hex-viewer .hex-content {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+#hex-viewer .hex-content--message {
+	padding: 24px;
+	color: var(--color-text-maxcontrast);
+}
+
+#hex-viewer .hex-editor {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 14px 16px;
+	border: 0;
+	border-radius: 0;
+	outline: 0;
+	box-shadow: none;
+	resize: none;
 	background: var(--color-main-background);
 	color: var(--color-main-text);
-	font-family: var(--font-face-monospace, monospace);
-	font-size: 13px;
-	line-height: 1.45;
+	font: 13px/1.5 var(--font-face-monospace, monospace);
 	white-space: pre;
-	overflow: scroll;
-	overscroll-behavior: contain;
-	scrollbar-gutter: stable both-edges;
 	tab-size: 4;
 }
 
-.hex-content--markdown,
-.hex-content--text {
-	background: var(--color-main-background);
+#hex-viewer .hex-content--grid {
+	font: 13px/22px var(--font-face-monospace, monospace);
+	user-select: none;
 }
 
-.hex-content--error {
-	padding: 16px;
-	background: color-mix(in srgb, var(--color-error) 12%, var(--color-main-background));
-	overflow: auto;
+#hex-viewer .hex-rows {
+	position: relative;
+	min-width: 780px;
 }
 
-.hex-content--error p {
-	margin: 0;
+#hex-viewer .hex-row {
+	position: absolute;
+	left: 0;
+	right: 0;
+	display: flex;
+	height: 22px;
+	white-space: pre;
 }
 
-.hex-button--secondary {
-	background: var(--color-main-background);
-	color: var(--color-main-text);
+#hex-viewer .hex-rows .hex-row:hover {
+	background: var(--color-background-hover);
 }
 
-.hex-button[hidden] {
-	display: none;
+#hex-viewer .hex-row--head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	min-width: 780px;
+	background: var(--color-background-dark);
+	color: var(--color-text-maxcontrast);
 }
 
-#hex-viewer {
-	width: 100vw;
-	max-width: none;
+#hex-viewer .hex-offset {
+	flex: none;
+	width: 100px;
+	padding-inline-start: 16px;
+	box-sizing: border-box;
+	color: var(--color-text-maxcontrast);
 }
 
-.hex-shell {
-	width: 100vw;
-	max-width: none;
+#hex-viewer .hex-byte {
+	flex: none;
+	width: 28px;
+	text-align: center;
 }
 
-.hex-content {
-	width: calc(100vw - 20px);
-	max-width: none;
+/* Gap between the two groups of eight bytes. */
+#hex-viewer .hex-byte:nth-child(10) {
+	margin-inline-start: 12px;
+}
+
+#hex-viewer .hex-ascii {
+	margin-inline-start: 20px;
+	padding-inline-start: 16px;
+	border-inline-start: 1px solid var(--color-border);
+}
+
+#hex-viewer .hex-char {
+	display: inline-block;
+	width: 1.15ch;
+	text-align: center;
+}
+
+#hex-viewer .hex-zero,
+#hex-viewer .hex-control {
+	color: var(--color-text-maxcontrast);
+}
+
+#hex-viewer .hex-zero {
+	opacity: .6;
+}
+
+#hex-viewer .hex-high {
+	color: color-mix(in srgb, #e08a1e 65%, var(--color-main-text));
+}
+
+#hex-viewer .hex-changed {
+	opacity: 1;
+	color: var(--color-error-text, #c9302c);
+	font-weight: 700;
+}
+
+#hex-viewer .hex-selected {
+	opacity: 1;
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+#hex-viewer .hex-caret {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
+}
+
+#hex-viewer .hex-footer {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 16px;
+	min-height: 20px;
+	padding: 6px 16px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 800px) {
+	#hex-viewer .hex-bar .hex-button span {
+		display: none;
+	}
 }

@@ -2,13 +2,6 @@
 	const APP_ID = 'hex'
 	const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2h12v12H2zm2 2v2h2V4zm0 3v2h2V7zm0 3v2h2v-2zm3-6v2h2V4zm0 3v2h2V7zm0 3v2h2v-2zm3-6v8h2V4z"/></svg>'
 
-	const escapeHtml = (value) => String(value)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#039;')
-
 	const fileNameOf = (node) => {
 		if (!node) return ''
 		if (node.basename) return node.basename
@@ -92,25 +85,37 @@
 
 	const registerModernActions = () => {
 		const scope = ensureFilesRegistry()
+		// Nextcloud 30 to 32 keep actions in a plain array and pass nodes instead of a context object.
+		const legacyActions = window._nc_fileactions = window._nc_fileactions || []
 
 		const selectedNodes = (payload) => {
 			if (Array.isArray(payload)) return payload
 			if (Array.isArray(payload?.nodes)) return payload.nodes
-			return []
+			return payload ? [payload] : []
 		}
 
 		const selectedNode = (payload) => selectedNodes(payload)[0] || null
+
+		// True when another app opens this file on click. "download" is only the Files fallback.
+		const opensElsewhere = (args) => [...scope.fileActions.values(), ...legacyActions].some((action) => {
+			if (action.id === 'download' || action.id.startsWith('hex-') || !action.default) return false
+			try {
+				return !action.enabled || Boolean(action.enabled(...args))
+			} catch (error) {
+				return false
+			}
+		})
 
 		const makeAction = (id, label, mode, matcher, isDefault) => ({
 			id,
 			displayName: () => label,
 			title: () => label,
 			iconSvgInline: () => SVG,
-			order: -100,
+			order: isDefault ? -100 : 30,
 			default: isDefault ? "default" : undefined,
-			enabled: (payload) => {
-				const nodes = selectedNodes(payload)
-				return nodes.length === 1 && matcher(nodes[0])
+			enabled: (...args) => {
+				const nodes = selectedNodes(args[0])
+				return nodes.length === 1 && matcher(nodes[0], args)
 			},
 			exec: async (payload) => {
 				const node = selectedNode(payload)
@@ -122,12 +127,17 @@
 		})
 
 		const actions = [
-			makeAction("hex-open-auto", "Open with Text & Hex Editor", "auto", (node) => !isFolder(node), true),
+			makeAction("hex-open-auto", "Open with Text & Hex Editor", "auto", (node, args) => !isFolder(node) && !opensElsewhere(args), true),
+			makeAction("hex-open-menu", "Open with Text & Hex Editor", "auto", (node, args) => !isFolder(node) && opensElsewhere(args), false),
 			makeAction("hex-edit-text", "Edit as text", "text", (node) => !isFolder(node), false),
+			makeAction("hex-view-hex", "Open as hex", "hex", (node) => !isFolder(node), false),
 			makeAction("hex-open-markdown", "Open as Markdown in Text & Hex Editor", "md", (node) => isMarkdown(node), false),
 		]
 
 		actions.forEach((action) => {
+			if (!legacyActions.some(({ id }) => id === action.id)) {
+				legacyActions.push(action)
+			}
 			if (!scope.fileActions.has(action.id)) {
 				scope.fileActions.set(action.id, action)
 				scope.registry.dispatchTypedEvent("register:action", new CustomEvent("register:action", { detail: action }))
@@ -139,194 +149,6 @@
 		if (typeof window === 'undefined') return
 		registerModernActions()
 		registerLegacyAction()
-	}
-
-	let currentDocument = null
-	let dirty = false
-	let originalText = ''
-
-	const setStatus = (message) => {
-		const status = document.getElementById("hex-status")
-		if (status) status.textContent = message || ""
-	}
-
-	const setDirty = (value) => {
-		dirty = value
-		const save = document.getElementById("hex-save")
-		const undo = document.getElementById("hex-undo")
-		if (save) save.disabled = !currentDocument?.editable || !dirty
-		if (undo) undo.disabled = !currentDocument?.editable || !dirty
-	}
-
-	const confirmDiscard = () => {
-		if (!dirty) return true
-		return window.confirm('Menjali ste fajl, a niste snimili. Da li zelite da odbacite promene?')
-	}
-
-	const goBack = () => {
-		if (!confirmDiscard()) return
-		window.history.back()
-	}
-
-	const closeEditor = () => {
-		if (!confirmDiscard()) return
-		if (window.history.length > 1) {
-			window.history.back()
-			return
-		}
-		window.location.assign(window.OC?.generateUrl ? window.OC.generateUrl('/apps/files') : '/index.php/apps/files')
-	}
-
-	const switchMode = (mode) => {
-		if (!confirmDiscard()) return
-		const url = new URL(window.location.href)
-		url.searchParams.set('mode', mode)
-		window.location.assign(url.toString())
-	}
-
-	const undoChanges = () => {
-		const editor = document.getElementById('hex-editor')
-		if (!editor || !currentDocument?.editable) return
-		editor.value = originalText
-		setDirty(false)
-		setStatus('Changes reverted')
-	}
-
-	const readJsonResponse = async (response) => {
-		const text = await response.text()
-		try {
-			return text ? JSON.parse(text) : {}
-		} catch (error) {
-			const message = text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')
-				? 'Server returned an HTML error page instead of JSON'
-				: 'Server returned invalid JSON'
-			return { message }
-		}
-	}
-
-	const editAsText = () => {
-		const root = document.getElementById("hex-viewer")
-		if (!root) return
-		switchMode("text")
-	}
-
-	const saveCurrentDocument = async () => {
-		if (!currentDocument?.editable || !dirty) return
-		const editor = document.getElementById("hex-editor")
-		if (!editor) return
-
-		const save = document.getElementById("hex-save")
-		if (save) save.disabled = true
-		setStatus("Saving...")
-
-		try {
-			const headers = {
-				Accept: "application/json",
-				"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-			}
-			if (window.OC?.requestToken) {
-				headers.requesttoken = window.OC.requestToken
-			}
-			const response = await fetch(currentDocument.apiUrl, {
-				method: "PUT",
-				headers,
-				credentials: "same-origin",
-				body: new URLSearchParams({ content: editor.value }),
-			})
-			const data = await readJsonResponse(response)
-			if (!response.ok) {
-				throw new Error(data.message || "Unable to save file")
-			}
-			originalText = editor.value
-			setDirty(false)
-			setStatus("Saved")
-		} catch (error) {
-			setStatus(error.message || "Unable to save file")
-			setDirty(true)
-		}
-	}
-
-	const renderView = async () => {
-		const root = document.getElementById('hex-viewer')
-		if (!root) return
-		if (root.parentElement !== document.body) {
-			document.body.appendChild(root)
-		}
-
-		const fileId = root.dataset.fileId
-		const mode = root.dataset.mode || 'auto'
-		const apiUrl = `${root.dataset.apiUrl}?mode=${encodeURIComponent(mode)}`
-		const meta = document.getElementById('hex-meta')
-		const content = document.getElementById('hex-content')
-		const save = document.getElementById('hex-save')
-		const editText = document.getElementById('hex-edit-text')
-		const back = document.getElementById('hex-back')
-		const close = document.getElementById('hex-close')
-		const undo = document.getElementById('hex-undo')
-		const modeText = document.getElementById('hex-mode-text')
-		const modeHex = document.getElementById('hex-mode-hex')
-		if (save) save.addEventListener('click', saveCurrentDocument)
-		if (editText) editText.addEventListener('click', editAsText)
-		if (back) back.addEventListener('click', goBack)
-		if (close) close.addEventListener('click', closeEditor)
-		if (undo) undo.addEventListener('click', undoChanges)
-		if (modeText) modeText.addEventListener('click', () => switchMode('text'))
-		if (modeHex) modeHex.addEventListener('click', () => switchMode('hex'))
-
-		try {
-			const response = await fetch(apiUrl, {
-				headers: { Accept: 'application/json' },
-				credentials: 'same-origin',
-			})
-			const data = await readJsonResponse(response)
-			if (!response.ok) {
-				throw new Error(data.message || 'Unable to load preview')
-			}
-
-			const details = [data.name, data.mime, `${data.size} bytes`]
-			if (data.truncated) details.push('truncated preview')
-			meta.textContent = details.join(' • ')
-
-			currentDocument = {
-				apiUrl: root.dataset.apiUrl,
-				editable: Boolean(data.editable),
-			}
-
-			const editText = document.getElementById("hex-edit-text")
-			if (editText) {
-				editText.hidden = !data.textLike || data.mode === "text" || data.mode === "md" || data.mode === "encrypted"
-			}
-			const modeText = document.getElementById('hex-mode-text')
-			const modeHex = document.getElementById('hex-mode-hex')
-			if (modeText) modeText.classList.toggle('hex-button--active', data.mode === 'text' || data.mode === 'md')
-			if (modeHex) modeHex.classList.toggle('hex-button--active', data.mode === 'hex')
-
-			if (data.mode === "encrypted") {
-				content.className = "hex-content hex-content--error"
-				content.innerHTML = "<p>" + escapeHtml(data.message || "This file is still encrypted in storage.") + "</p>"
-				setStatus("Read-only")
-			} else if (data.mode === "md" || data.mode === "text") {
-				const text = data.mode === "md" ? (data.markdown || "") : (data.text || "")
-				originalText = text
-				content.className = "hex-content hex-content--editor hex-content--" + data.mode
-				content.innerHTML = "<textarea id=\"hex-editor\" class=\"hex-editor\" spellcheck=\"false\" wrap=\"off\">" + escapeHtml(text) + "</textarea>"
-				const editor = document.getElementById("hex-editor")
-				if (editor) {
-					editor.readOnly = !data.editable
-					editor.addEventListener("input", () => setDirty(true))
-				}
-				setStatus(data.editable ? "Editable - change text to enable Save" : "Read-only preview")
-			} else {
-				content.className = "hex-content hex-content--hex"
-				content.innerHTML = "<pre>" + escapeHtml(data.hex || "") + "</pre>"
-				setStatus("Read-only hex preview")
-			}
-			setDirty(false)
-		} catch (error) {
-			meta.textContent = `File ID ${fileId}`
-			content.className = 'hex-content hex-content--error'
-			content.innerHTML = `<p>${escapeHtml(error.message || 'Unable to load preview')}</p>`
-		}
 	}
 
 	const boot = () => {
@@ -342,12 +164,8 @@
 	}
 
 	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', () => {
-			boot()
-			void renderView()
-		}, { once: true })
+		document.addEventListener('DOMContentLoaded', boot, { once: true })
 	} else {
 		boot()
-		void renderView()
 	}
 })()

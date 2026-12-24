@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-This app currently targets Nextcloud 34.
+This app supports Nextcloud 30 to 35.
 
 | Version | Supported |
 | --- | --- |
@@ -27,5 +27,5 @@ Please include:
 
 The app reads and writes through the Nextcloud file API. It must not bypass Nextcloud storage, sharing, permission, or encryption layers.
 
-Hex mode is read-only. Text mode should only save text-like file content.
+Text mode only saves files it can decode and write back exactly. Hex mode overwrites bytes in place and never changes the file size.
 
