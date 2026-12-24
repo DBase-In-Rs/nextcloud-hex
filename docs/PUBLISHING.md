@@ -62,6 +62,8 @@ Attach all three files to the GitHub release.
 
 ## Nextcloud App Store
 
+Store page: <https://apps.nextcloud.com/apps/hex>
+
 1. Sign in at <https://apps.nextcloud.com>.
 2. Register the app once at <https://apps.nextcloud.com/developer/apps/new>. Paste the contents of `hex.crt` and the output of:
 

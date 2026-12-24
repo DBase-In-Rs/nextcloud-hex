@@ -1,5 +1,6 @@
 # Text & Hex Editor for Nextcloud
 
+[![Nextcloud App Store](https://img.shields.io/badge/Nextcloud%20App%20Store-Text%20%26%20Hex%20Editor-0082c9.svg?logo=nextcloud&logoColor=white)](https://apps.nextcloud.com/apps/hex)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Nextcloud 30-35](https://img.shields.io/badge/Nextcloud-30--35-0082c9.svg)](https://nextcloud.com/)
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4.svg)](composer.json)
@@ -42,7 +43,9 @@ Files that still contain a raw Nextcloud server-side encryption header, such as 
 
 ### From the Nextcloud App Store
 
-Once the app is listed in the store, open **Apps** as an administrator, search for `Text & Hex Editor` and click **Download and enable**. Nextcloud then also offers updates.
+Get it from the store: **[apps.nextcloud.com/apps/hex](https://apps.nextcloud.com/apps/hex)**
+
+In your Nextcloud, open **Apps** as an administrator, search for `Text & Hex Editor` and click **Download and enable**. Nextcloud then also offers updates.
 
 ### From a GitHub release
 
